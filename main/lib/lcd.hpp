@@ -6,6 +6,8 @@
 #define       LCD_4BIT_MODE       0x02
 #define       LCD_I2C_ADDRESS     0x20
 #define       LIQ_I2C_ADDRESS     0x3F
+#define       CMD_REG             0 
+#define       CHAR_REG            1 
 
 // --@reference ALTERNATE_PINOUTS_PC8574
 // PINOUTS on the PCF8574 based on Liquid Crystal 
