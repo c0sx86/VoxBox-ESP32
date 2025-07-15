@@ -70,7 +70,7 @@ void SPLC780C_I2C::set_mode(uint8_t mode) {
 // @param byte (char) => Character to be written 
 void SPLC780C_I2C::lcd_write_char(char byte) {
   send_nibble((byte >> 4) & 0x0F, CHAR_REG);    // High nibble 
-  send_nibble(ch & 0x0F, CHAR_REG);             // Low nibble 
+  send_nibble(byte & 0x0F, CHAR_REG);             // Low nibble 
   vTaskDelay(pdMS_TO_TICKS(2));
 }
 

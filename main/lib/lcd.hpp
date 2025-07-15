@@ -59,7 +59,8 @@ public:
   void set_mode(uint8_t mode);
   void i2c_write_byte(uint8_t data);
   void pulse_enable(uint8_t data);
-  void send_nibble(uint8_t data);
+  void send_nibble(uint8_t data, uint8_t rs);
+  void lcd_write_char(char byte); 
 };
 
 #endif 
