@@ -1,8 +1,11 @@
+#define __LIQUID_PINOUT__
+
 #include "lib/wifi.hpp"
 #include "lib/wifi.cpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-
+#include "lib/lcd.hpp"
+#include "lib/lcd.cpp"
 
 #define MAX_BUFFER 100
 
@@ -11,5 +14,7 @@ extern "C" void app_main(void) {
   scanner.init();
 
   auto networks = scanner.scan();
+  SPLC780C_I2C lcd; 
+  lcd.i2c_write_byte(0x10);
 
 }
