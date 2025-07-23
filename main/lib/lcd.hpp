@@ -1,11 +1,19 @@
 #ifndef __LCD_HPP__ 
 #define __LCD_HPP__
 
+// --@reference I2C_PINOUTS 
+// I2C pinouts for the LCD board 
+#define       I2C_SDA             21 
+#define       I2C_SCL             22 
+
 // --@reference LCD_CONSTANTS
 // Bit constants for the LCD module 
 #define       LCD_4BIT_MODE       0x02
 #define       LCD_I2C_ADDRESS     0x20
-#define       LIQ_I2C_ADDRESS     0x3F
+#define       LIQ_I2C_ADDRESS     0x27
+
+// --@reference SPLC780C_REGISTERS 
+// Parsing registers for the SPLC780C
 #define       CMD_REG             0 
 #define       CHAR_REG            1 
 
@@ -53,6 +61,8 @@
   #define     LCD_CURSOR_SHIFT_R    0x14
 #endif 
 
+#define       MAX_CHAR_LENGTH       16
+
 class SPLC780C_I2C {
 public:
   void lcd_command(uint8_t command);
@@ -60,7 +70,10 @@ public:
   void i2c_write_byte(uint8_t data);
   void pulse_enable(uint8_t data);
   void send_nibble(uint8_t data, uint8_t rs);
-  void lcd_write_char(char byte); 
+  void lcd_write_char(char byte);
+  void init();
+  void i2c_master_init();
+  void lcd_write(char string[]);
 };
 
 #endif 
