@@ -4,8 +4,9 @@
 #include "driver/i2c.h"
 #include "lcd.hpp"
 #include "freertos/task.h"
-#include <string.h>
+#include <string>
 
+const uint8_t lineAddresses[4] = { 0x80, 0xC0, 0x94, 0xD4 };
 // Method Desc: Handles writing bytes of data to the PCF8574
 // @param data (uint8_t) => Byte of data to be written  
 void SPLC780C_I2C::i2c_write_byte(uint8_t data) {
@@ -75,14 +76,25 @@ void SPLC780C_I2C::lcd_write_char(char byte) {
   vTaskDelay(pdMS_TO_TICKS(2));
 }
 
-void SPLC780C_I2C::lcd_write(char string[]) {
-  size_t stringLength = strlen(string);
+void SPLC780C_I2C::lcd_write(std::string string) {
+  size_t stringLength = string.length();
   if (stringLength > MAX_CHAR_LENGTH) {
     return;
   }
  
   for (int i = 0; i < stringLength; i++) {
     lcd_write_char(string[i]);
+  }
+}
+
+void SPLC780C_I2C::lcd_writeln(const std::string& text, int line) {
+  if (line < 0 || line > 1) return; // Adjust if you have more than 2 lines
+  // Set cursor to start of desired line
+  lcd_command(lineAddresses[line]);
+
+  // Print each character
+  for (size_t i = 0; i < text.length() && i < MAX_CHAR_LENGTH; ++i) {
+    lcd_write_char(text[i]);
   }
 }
 

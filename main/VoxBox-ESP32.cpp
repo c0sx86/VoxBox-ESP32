@@ -24,5 +24,12 @@ extern "C" void app_main(void) {
   lcd.lcd_write_char('l');
   lcd.lcd_write_char('o');
   */ 
-  lcd.lcd_write("Hello Instagram");
+  if (networks.empty()) {
+    lcd.lcd_writeln("No networks", 0);
+    lcd.lcd_writeln("found :(", 1);
+  } else {
+    for (size_t i = 0; i < 4; ++i) {
+      lcd.lcd_writeln(networks[i].ssid, i);
+    }
+  }
 }

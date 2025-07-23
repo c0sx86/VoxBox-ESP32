@@ -8,6 +8,10 @@ extern "C" {
 #include <string>
 #include <vector>
 
+struct network_page_t {
+  std::string networks[4];   
+};
+
 class WifiScanner {
 public:
   struct NetworkInfo {

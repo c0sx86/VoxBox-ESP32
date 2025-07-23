@@ -73,7 +73,8 @@ public:
   void lcd_write_char(char byte);
   void init();
   void i2c_master_init();
-  void lcd_write(char string[]);
+  void lcd_write(std::string string);
+  void lcd_writeln(const std::string& text, int line);
 };
 
 #endif 
