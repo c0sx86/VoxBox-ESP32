@@ -1,6 +1,12 @@
 #ifndef __LCD_HPP__ 
 #define __LCD_HPP__
 
+#include "driver/i2c.h"
+#include "lcd.hpp"
+#include "freertos/task.h"
+#include <string>
+
+
 // --@reference I2C_PINOUTS 
 // I2C pinouts for the LCD board 
 #define       I2C_SDA             21 

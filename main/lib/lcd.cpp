@@ -6,7 +6,6 @@
 #include "freertos/task.h"
 #include <string>
 
-// 64 
 const uint8_t lineAddresses[4] = { 0x80, 0xC0, 0x88, 0xC8 };
 // Method Desc: Handles writing bytes of data to the PCF8574
 // @param data (uint8_t) => Byte of data to be written  
@@ -23,9 +22,9 @@ void SPLC780C_I2C::i2c_write_byte(uint8_t data) {
 // Method Desc: Pulses the enable pin (PIN_EN)
 void SPLC780C_I2C::pulse_enable(uint8_t data) {
   i2c_write_byte(data | PIN_EN | PIN_BL);       // EN = 1
-  sys_delay_ms(1);
+  vTaskDelay(pdMS_TO_TICKS(1));
   i2c_write_byte((data & ~PIN_EN) | PIN_BL);    // EN = 0
-  sys_delay_ms(50);
+  vTaskDelay(pdMS_TO_TICKS(50));
 } 
 
 // Method Desc: Send nibble to LCD (SPLC780C)
