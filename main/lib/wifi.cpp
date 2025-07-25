@@ -59,15 +59,27 @@ std::vector<WifiScanner::NetworkInfo> WifiScanner::scan() {
   ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));
   ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_info));
   ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
-
+  if (ap_count == 0) {
+    ESP_LOGW(TAG, "No networks found. Retrying...");
+    vTaskDelay(pdMS_TO_TICKS(1000)); // wait 1s
+    ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_info));
+  }
   ESP_LOGI(TAG, "Total APs found: %d", ap_count);
   std::vector<NetworkInfo> results;
 
   for (int i = 0; i < ap_count; ++i) {
     NetworkInfo net;
-    net.ssid = reinterpret_cast<const char*>(ap_info[i].ssid);
+    
+    char safe_ssid[33] = {0};
+    strncpy(safe_ssid, reinterpret_cast<const char*>(ap_info[i].ssid), 32);
+    safe_ssid[32] = '\0';
+    net.ssid = std::string(safe_ssid);
+    net.ssid = std::string(reinterpret_cast<const char*>(ap_info[i].ssid));
     net.rssi = ap_info[i].rssi;
     net.channel = ap_info[i].primary;
+
     results.push_back(net);
 
     ESP_LOGI(TAG, "SSID: %s | RSSI: %d | Channel: %d", net.ssid.c_str(), net.rssi, net.channel);
@@ -75,3 +87,63 @@ std::vector<WifiScanner::NetworkInfo> WifiScanner::scan() {
 
   return results;
 }
+
+
+std::vector<WifiScanner::NetworkInfo> WifiScanner::new_scan() {
+    wifi_ap_record_t ap_info[DEFAULT_SCAN_LIST_SIZE];
+    uint16_t ap_count = 0;
+
+    wifi_scan_config_t scan_config = {};
+    scan_config.ssid = NULL;
+    scan_config.bssid = NULL;
+    scan_config.channel = 0;
+    scan_config.show_hidden = true;
+
+    // Start scan
+    ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));
+
+    // First, get the number of APs found
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
+
+    if (ap_count > 0 && ap_count > DEFAULT_SCAN_LIST_SIZE) {
+        // Resize ap_info array if needed
+        // but since ap_info is fixed size here, just limit to DEFAULT_SCAN_LIST_SIZE
+        ap_count = DEFAULT_SCAN_LIST_SIZE;
+    }
+
+    // Retrieve the AP records
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_info));
+
+    if (ap_count == 0) {
+        ESP_LOGW(TAG, "No networks found. Retrying...");
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));
+        ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
+        if (ap_count > DEFAULT_SCAN_LIST_SIZE) {
+            ap_count = DEFAULT_SCAN_LIST_SIZE;
+        }
+        ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_info));
+    }
+    ESP_LOGI(TAG, "Total APs found: %d", ap_count);
+
+    std::vector<NetworkInfo> results;
+    for (int i = 0; i < ap_count; ++i) {
+        NetworkInfo net;
+
+        // Ensure null-termination of SSID
+        char safe_ssid[33] = {0};
+        strncpy(safe_ssid, reinterpret_cast<const char*>(ap_info[i].ssid), 32);
+        safe_ssid[32] = '\0';
+
+        net.ssid = std::string(safe_ssid);
+        net.rssi = ap_info[i].rssi;
+        net.channel = ap_info[i].primary;
+
+        results.push_back(net);
+
+        ESP_LOGI(TAG, "SSID: %s | RSSI: %d | Channel: %d", net.ssid.c_str(), net.rssi, net.channel);
+    }
+
+    return results;
+}
+

@@ -6,7 +6,8 @@
 #include "freertos/task.h"
 #include <string>
 
-const uint8_t lineAddresses[4] = { 0x80, 0xC0, 0x94, 0xD4 };
+// 64 
+const uint8_t lineAddresses[4] = { 0x80, 0xC0, 0x88, 0xC8 };
 // Method Desc: Handles writing bytes of data to the PCF8574
 // @param data (uint8_t) => Byte of data to be written  
 void SPLC780C_I2C::i2c_write_byte(uint8_t data) {
@@ -90,10 +91,10 @@ void SPLC780C_I2C::lcd_write(std::string string) {
 void SPLC780C_I2C::lcd_writeln(const std::string& text, int line) {
   if (line < 0 || line > 1) return; // Adjust if you have more than 2 lines
   // Set cursor to start of desired line
-  lcd_command(lineAddresses[line]);
+  set_cursor(0, line);
 
   // Print each character
-  for (size_t i = 0; i < text.length() && i < MAX_CHAR_LENGTH; ++i) {
+  for (int i = 0; i < text.length() && i < MAX_CHAR_LENGTH; i++) {
     lcd_write_char(text[i]);
   }
 }
@@ -136,4 +137,9 @@ void SPLC780C_I2C::i2c_master_init() {
     i2c_driver_install(I2C_NUM_0, conf.mode, 0, 0, 0);
 }
 
+void SPLC780C_I2C::set_cursor(uint8_t column, uint8_t row) {
+  const uint8_t row_offset[] = {0x00, 0x40, 0x10, 0x50};
+
+  lcd_command(LCD_BASE_ADDR | (row_offset[row] + column));
+}
 #endif 

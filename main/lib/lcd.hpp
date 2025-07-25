@@ -62,7 +62,7 @@
 #endif 
 
 #define       MAX_CHAR_LENGTH       16
-
+#define       LCD_BASE_ADDR         0x80 
 class SPLC780C_I2C {
 public:
   void lcd_command(uint8_t command);
@@ -75,6 +75,7 @@ public:
   void i2c_master_init();
   void lcd_write(std::string string);
   void lcd_writeln(const std::string& text, int line);
+  void set_cursor(uint8_t column, uint8_t row);
 };
 
 #endif 

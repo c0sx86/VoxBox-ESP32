@@ -23,6 +23,7 @@ public:
   WifiScanner();
   void init();
   std::vector<NetworkInfo> scan();
+  std::vector<NetworkInfo> new_scan();
 
 private:
   uint8_t initialized;
