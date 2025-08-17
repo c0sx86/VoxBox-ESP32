@@ -8,6 +8,7 @@ extern "C" {
 #include "freertos/task.h"
 #include "lib/lcd.cpp"
 #include "lib/lcd.hpp"
+#include "lib/microphone.cpp"
 #include "lib/spiffs.cpp"
 #include "lib/spiffs.hpp"
 #include "lib/wifi.cpp"
@@ -23,6 +24,7 @@ extern "C" void app_main(void) {
   SPLC780C_I2C lcd;
   lcd.i2c_master_init();
   lcd.init();
+  i2s_init();
   /*
   lcd.lcd_write_char('H');
   lcd.lcd_write_char('e');
