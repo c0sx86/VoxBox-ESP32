@@ -1,43 +1,63 @@
 #ifndef __MICROPHONE_CPP__
 #define __MICROPHONE_CPP__
 
-#include "driver/i2s.h"
+#include "driver/i2s_common.h"
 #include "driver/i2s_std.h"
-#include "driver/i2s_types.h"
-#include "driver/i2s_types_legacy.h"
+#include "esp_log.h"
+#include "freertos/task.h"
+#include "soc/gpio_num.h"
 
-#define I2S_PORT_NUM 0
-#define BCK_PIN 26
-#define WS_PIN 25
-#define MCK_PIN 24
-#define DATA_OUT 22
+// TODO: double check the pin config
+#define BCK_PIN 25
+#define WS_PIN 26
+#define MCK_PIN I2S_GPIO_UNUSED
+#define DATA_IN 32 // microphone DATA pin
+
+static const char *MIC_TAG = "MIC";
+
+static i2s_chan_handle_t rx_handle;
 
 void i2s_init() {
+  // Configure I2S channel (RX only, master mode)
+  i2s_chan_config_t chan_cfg =
+      I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+  ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, NULL, &rx_handle));
 
-  static const i2s_config_t i2sConfig = {
-      .mode = I2S_MODE_MASTER,
-      .sample_rate = 44100,
-      .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
-      .channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT,
-      .communication_format = I2S_COMM_FORMAT_STAND_I2S,
-      .intr_alloc_flags = 0,
-      .dma_buf_count = 8,
-      .dma_buf_len = 64,
-      .use_apll = false,
-      .tx_desc_auto_clear = true,
-      .fixed_mclk = 0,
-      .mclk_multiple = I2S_MCLK_MULTIPLE_256,
-      .bits_per_chan = I2S_BITS_PER_CHAN_DEFAULT};
+  // Configure I2S standard mode
+  i2s_std_config_t std_cfg = {
+      .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(44100),
+      .slot_cfg =
+          I2S_STD_MSB_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT,
+                                          I2S_SLOT_MODE_MONO), // mono mic
+      .gpio_cfg = {.mclk = (gpio_num_t)MCK_PIN,
+                   .bclk = (gpio_num_t)BCK_PIN,
+                   .ws = (gpio_num_t)WS_PIN,
+                   .dout = (gpio_num_t)I2S_GPIO_UNUSED,
+                   .din = (gpio_num_t)DATA_IN,
+                   .invert_flags = {.mclk_inv = 0, .bclk_inv = 0, .ws_inv = 0}},
 
-  static const i2s_pin_config_t pinConfig = {.mck_io_num = MCK_PIN,
-                                             .bck_io_num = BCK_PIN,
-                                             .ws_io_num = WS_PIN,
-                                             .data_out_num = DATA_OUT,
-                                             .data_in_num = I2S_PIN_NO_CHANGE};
+  };
 
-  i2s_driver_install(I2S_NUM_0, &i2sConfig, 0, NULL);
-  i2s_set_pin(I2S_NUM_0, &pinConfig);
-  i2s_set_sample_rates(I2S_NUM_0, 22050);
+  ESP_ERROR_CHECK(i2s_channel_init_std_mode(rx_handle, &std_cfg));
+  ESP_ERROR_CHECK(i2s_channel_enable(rx_handle));
+
+  ESP_LOGI(MIC_TAG, "I2S initialized (44100Hz, 16-bit, mono)");
+}
+
+void i2s_print_samples() {
+  const int BUFFER_SIZE = 256;
+  int16_t buffer[BUFFER_SIZE];
+  size_t bytes_read = 0;
+
+  esp_err_t ret = i2s_channel_read(rx_handle, buffer, sizeof(buffer),
+                                   &bytes_read, portMAX_DELAY);
+
+  if (ret == ESP_OK && bytes_read > 0) {
+    int samples = bytes_read / sizeof(int16_t);
+    for (int i = 0; i < samples; i++) {
+      printf("%d\n", buffer[i]); // raw PCM value
+    }
+  }
 }
 
 #endif

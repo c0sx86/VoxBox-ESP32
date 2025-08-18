@@ -15,6 +15,7 @@ extern "C" {
 #include "lib/wifi.hpp"
 
 #define MAX_BUFFER 100
+#define BUFFER_SIZE 256
 
 extern "C" void app_main(void) {
   WifiScanner scanner;
@@ -24,7 +25,6 @@ extern "C" void app_main(void) {
   SPLC780C_I2C lcd;
   lcd.i2c_master_init();
   lcd.init();
-  i2s_init();
   /*
   lcd.lcd_write_char('H');
   lcd.lcd_write_char('e');
@@ -45,4 +45,10 @@ extern "C" void app_main(void) {
 
   vTaskDelay(pdMS_TO_TICKS(500));
   spiffs_init();
+  i2s_init();
+
+  while (1) {
+    i2s_print_samples();
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
 }
