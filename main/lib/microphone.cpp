@@ -8,10 +8,10 @@
 #include "soc/gpio_num.h"
 
 // TODO: double check the pin config
-#define BCK_PIN 25
-#define WS_PIN 26
+#define BCK_PIN 2
+#define WS_PIN 15
 #define MCK_PIN I2S_GPIO_UNUSED
-#define DATA_IN 32 // microphone DATA pin
+#define DATA_IN 4 // microphone DATA pin
 
 static const char *MIC_TAG = "MIC";
 
@@ -27,7 +27,7 @@ void i2s_init() {
   i2s_std_config_t std_cfg = {
       .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(44100),
       .slot_cfg =
-          I2S_STD_MSB_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT,
+          I2S_STD_MSB_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT,
                                           I2S_SLOT_MODE_MONO), // mono mic
       .gpio_cfg = {.mclk = (gpio_num_t)MCK_PIN,
                    .bclk = (gpio_num_t)BCK_PIN,
@@ -46,16 +46,17 @@ void i2s_init() {
 
 void i2s_print_samples() {
   const int BUFFER_SIZE = 256;
-  int16_t buffer[BUFFER_SIZE];
+  int32_t buffer[BUFFER_SIZE];
   size_t bytes_read = 0;
 
   esp_err_t ret = i2s_channel_read(rx_handle, buffer, sizeof(buffer),
                                    &bytes_read, portMAX_DELAY);
 
   if (ret == ESP_OK && bytes_read > 0) {
-    int samples = bytes_read / sizeof(int16_t);
+    int samples = bytes_read / sizeof(int32_t);
     for (int i = 0; i < samples; i++) {
-      printf("%d\n", buffer[i]); // raw PCM value
+      int16_t sample = (int16_t)(buffer[i] >> 16);
+      printf("%d\n", sample);
     }
   }
 }
