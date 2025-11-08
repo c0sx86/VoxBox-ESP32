@@ -1,9 +1,15 @@
+#include "esp_rom_gpio.h"
+#include "hal/gpio_types.h"
 #define __LIQUID_PINOUT__
 
 extern "C" {
 #include "esp_log.h"
 }
 
+#include "driver/gpio.h"
+#include "driver/rtc_io.h"
+#include "esp_sleep.h"
+#include "esp_wake_stub.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lib/lcd.cpp"
@@ -16,8 +22,33 @@ extern "C" {
 
 #define MAX_BUFFER 100
 #define BUFFER_SIZE 256
+#define WAKE_UP_BUTTON GPIO_NUM_0
 
 extern "C" void app_main(void) {
+
+  // Initialize RTC IO
+  gpio_config_t wakeupConf = {.pin_bit_mask = 1ULL << WAKE_UP_BUTTON,
+                              .mode = GPIO_MODE_INPUT,
+                              .pull_up_en = GPIO_PULLUP_ENABLE,
+                              .pull_down_en = GPIO_PULLDOWN_DISABLE,
+                              .intr_type = GPIO_INTR_DISABLE};
+
+  gpio_config(&wakeupConf);
+
+  esp_sleep_enable_ext0_wakeup(WAKE_UP_BUTTON, 0);
+
+  // Go back to deep sleep if power on was not caused by button
+  if (cause != ESP_SLEEP_WAKEUP_EXT0) {
+    ESP_LOGI(TAG, "Entering deep sleep...");
+    vTaskDelay(pdMS_TO_TICKS(1000)); // Allow logs to flush
+    esp_deep_sleep_start();
+  }
+
+  // Initialize SPIFFS and I2S
+  spiffs_init();
+  i2s_init();
+
+  // Initialize wifi
   WifiScanner scanner;
   scanner.init();
 
@@ -32,6 +63,7 @@ extern "C" void app_main(void) {
   lcd.lcd_write_char('l');
   lcd.lcd_write_char('o');
   */
+
   if (networks.empty()) {
     lcd.lcd_writeln("No Networks", 0);
     lcd.lcd_writeln("Found :(", 1);
@@ -44,11 +76,12 @@ extern "C" void app_main(void) {
   }
 
   vTaskDelay(pdMS_TO_TICKS(500));
-  spiffs_init();
-  i2s_init();
-
+  // Must be in the end
+  esp_deep_sleep_start();
+  /*
   while (1) {
     i2s_print_samples();
     vTaskDelay(pdMS_TO_TICKS(50));
   }
+  */
 }
