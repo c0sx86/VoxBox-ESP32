@@ -10,7 +10,7 @@
 
 static const char *tag = "BUTTON_ISR";
 
-static SemaphoreHandle_t buttonSemaphore = NULL;
+SemaphoreHandle_t buttonSemaphore = xSemaphoreCreateBinary();
 
 // IRAM_ATTR forces code into IRAM instead of flash
 static void IRAM_ATTR buttonISRHandler(void *arg) {
