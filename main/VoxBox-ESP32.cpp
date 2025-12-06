@@ -15,11 +15,11 @@ extern "C" {
 #include "lib/lcd.cpp"
 #include "lib/lcd.hpp"
 #include "lib/microphone.cpp"
+#include "lib/mqtt.cpp"
 #include "lib/spiffs.cpp"
 #include "lib/spiffs.hpp"
 #include "lib/wifi.cpp"
 #include "lib/wifi.hpp"
-
 #define MAX_BUFFER 100
 #define BUFFER_SIZE 256
 #define WAKE_UP_BUTTON GPIO_NUM_0
@@ -77,12 +77,10 @@ extern "C" void app_main(void) {
   }
 
   vTaskDelay(pdMS_TO_TICKS(500));
-  // Must be in the end
-  esp_deep_sleep_start();
-  /*
   while (1) {
     i2s_print_samples();
     vTaskDelay(pdMS_TO_TICKS(50));
   }
-  */
+
+  esp_deep_sleep_start();
 }
