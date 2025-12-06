@@ -57,6 +57,7 @@ extern "C" void app_main(void) {
   SPLC780C_I2C lcd;
   lcd.i2c_master_init();
   lcd.init();
+  mqtt_init();
   /*
   lcd.lcd_write_char('H');
   lcd.lcd_write_char('e');

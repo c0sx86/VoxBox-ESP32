@@ -1,10 +1,10 @@
 #ifndef __MQTT_CPP__
 #define __MQTT_CPP__
 
+#include "esp_log.h"
 #include "mqtt_client.h"
 #include <filesystem>
 #include <pthread.h>
-
 static const char *MQTT_TAG = "MQTT";
 
 // address
@@ -69,9 +69,44 @@ const esp_mqtt_client_config_t::session_t mqtt_session = {
     .keepalive = 60,
 };
 
-const esp_mqtt_client_config_t mqt_config = {
+const esp_mqtt_client_config_t mqtt_config = {
     .broker = mqtt_broker,
     .credentials = mqtt_credentials,
     .session = mqtt_session,
+    .network = mqtt_network,
 };
+
+// Event handler func required
+static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
+                               int32_t event_id, void *event_data) {
+
+  esp_mqtt_event_handle_t event = (esp_mqtt_event_handle_t)event_data;
+
+  switch (event->event_id) {
+  case MQTT_EVENT_CONNECTED:
+    ESP_LOGI(MQTT_TAG, "MQTT CONNECTED");
+    break;
+  case MQTT_EVENT_DISCONNECTED:
+    ESP_LOGI(MQTT_TAG, "MQTT DISCONNECTED");
+    break;
+  case MQTT_EVENT_ERROR:
+    ESP_LOGI(MQTT_TAG, "MQTT ERROR");
+    break;
+  default:
+    ESP_LOGI(MQTT_TAG, "MQTT DEFAULT");
+    break;
+  }
+}
+
+inline void mqtt_init() {
+  // should return a client handle if successfull
+  esp_mqtt_client_handle_t client_handle = esp_mqtt_client_init(&mqtt_config);
+  if (client_handle == NULL) {
+    ESP_LOGI(MQTT_TAG, "ERROR IN MQTT INITIALIZATION");
+  }
+  esp_mqtt_client_register_event(client_handle, MQTT_EVENT_ANY,
+                                 mqtt_event_handler, NULL);
+  esp_mqtt_client_start(client_handle);
+}
+
 #endif
