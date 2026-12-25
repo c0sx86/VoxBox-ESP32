@@ -25,6 +25,21 @@ extern "C" {
 #define WAKE_UP_BUTTON GPIO_NUM_0
 
 extern "C" void app_main(void) {
+  spiffs_init();
+  i2s_init();
+
+#ifdef __MQTT__
+  mqtt_init();
+#else
+  WifiScanner wifi;
+  wifi.init();
+
+#endif
+}
+
+#ifdef __WIRELESS__
+
+extern "C" void app_main(void) {
 
   // Initialize RTC IO
   gpio_config_t wakeupConf = {.pin_bit_mask = 1ULL << WAKE_UP_BUTTON,
@@ -85,3 +100,5 @@ extern "C" void app_main(void) {
 
   esp_deep_sleep_start();
 }
+
+#endif

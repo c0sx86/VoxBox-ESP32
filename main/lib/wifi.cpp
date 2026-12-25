@@ -43,6 +43,27 @@ void WifiScanner::init() {
   initialized = true;
 }
 
+// Method Desc: Connects directly to a known SSID/password without scanning
+esp_err_t WifiScanner::connect(const char *ssid, const char *password) {
+  init();
+
+  wifi_config_t sta_cfg = {};
+  strncpy(reinterpret_cast<char *>(sta_cfg.sta.ssid), ssid,
+          sizeof(sta_cfg.sta.ssid) - 1);
+  if (password != nullptr && password[0] != '\0') {
+    strncpy(reinterpret_cast<char *>(sta_cfg.sta.password), password,
+            sizeof(sta_cfg.sta.password) - 1);
+    sta_cfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+  } else {
+    sta_cfg.sta.threshold.authmode = WIFI_AUTH_OPEN;
+  }
+
+  ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &sta_cfg));
+  ESP_LOGI(TAG, "Connecting to SSID: %s", ssid);
+  esp_err_t err = esp_wifi_connect();
+  return err;
+}
+
 // Method Desc: Handles scanning local networks
 std::vector<WifiScanner::NetworkInfo> WifiScanner::scan() {
   wifi_ap_record_t ap_info[DEFAULT_SCAN_LIST_SIZE];

@@ -22,6 +22,7 @@ public:
 
   WifiScanner();
   void init();
+  bool connect(const char *ssid, const char *password);
   std::vector<NetworkInfo> scan();
   std::vector<NetworkInfo> new_scan();
 
