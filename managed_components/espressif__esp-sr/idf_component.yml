@@ -1,0 +1,19 @@
+dependencies:
+  espressif/cjson: ^1.7.19
+  espressif/dl_fft: '>=0.6.0'
+  espressif/esp-dl: 3.3.17
+  idf: '>=5.0'
+description: esp_sr provides basic algorithms for Speech Recognition applications
+files:
+  exclude:
+  - .github
+  - docs/**/*
+  - test_apps/**/*
+  include:
+  - idf_component.yml
+repository: git://github.com/espressif/esp-sr.git
+repository_info:
+  commit_sha: 77f8309a37fae911809bb6385efc94506b70256e
+  path: .
+url: https://github.com/espressif/esp-sr
+version: 3.0.0

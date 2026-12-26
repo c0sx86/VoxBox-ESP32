@@ -1,4 +1,5 @@
 #include "esp_rom_gpio.h"
+#include "freertos/projdefs.h"
 #include "hal/gpio_types.h"
 #define __LIQUID_PINOUT__
 
@@ -20,9 +21,13 @@ extern "C" {
 #include "lib/spiffs.hpp"
 #include "lib/wifi.cpp"
 #include "lib/wifi.hpp"
-#define MAX_BUFFER 100
-#define BUFFER_SIZE 256
+
+#ifdef __WIRELESS__
 #define WAKE_UP_BUTTON GPIO_NUM_0
+#endif
+
+#define SSID ""
+#define PASSWORD ""
 
 extern "C" void app_main(void) {
   spiffs_init();
@@ -33,6 +38,11 @@ extern "C" void app_main(void) {
 #else
   WifiScanner wifi;
   wifi.init();
+
+  while (1) {
+    i2s_print_samples();
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
 
 #endif
 }

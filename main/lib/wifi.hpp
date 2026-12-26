@@ -3,13 +3,13 @@
 #pragma once
 
 extern "C" {
-  #include "esp_wifi.h"
+#include "esp_wifi.h"
 }
 #include <string>
 #include <vector>
 
 struct network_page_t {
-  std::string networks[4];   
+  std::string networks[4];
 };
 
 class WifiScanner {
@@ -22,9 +22,9 @@ public:
 
   WifiScanner();
   void init();
-  bool connect(const char *ssid, const char *password);
   std::vector<NetworkInfo> scan();
   std::vector<NetworkInfo> new_scan();
+  esp_err_t connect(const char *ssid, const char *password);
 
 private:
   uint8_t initialized;

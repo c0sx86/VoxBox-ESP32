@@ -3,10 +3,18 @@
 
 #include "driver/i2s_common.h"
 #include "driver/i2s_std.h"
+#include "esp_afe_sr_models.h"
+#include "esp_board_init.h"
 #include "esp_log.h"
+#include "esp_mn_iface.h"
+#include "esp_mn_models.h"
+#include "esp_wn_iface.h"
+#include "esp_wn_models.h"
 #include "freertos/task.h"
+#include "general.h"
+#include "model_path.h"
 #include "soc/gpio_num.h"
-
+#include <assert.h>
 // TODO: double check the pin config
 #define BCK_PIN 2
 #define WS_PIN 15
@@ -16,6 +24,10 @@
 static const char *MIC_TAG = "MIC";
 
 static i2s_chan_handle_t rx_handle;
+
+int detect_flag = 0;
+static const esp_afe_sr_iface_t *afe_handle = NULL;
+static volatile int task_flag = 0;
 
 void i2s_init() {
   // Configure I2S channel (RX only, master mode)
@@ -59,5 +71,27 @@ void i2s_print_samples() {
       printf("%d\n", sample);
     }
   }
+}
+
+__TASK__ void afe_pre_process(void *arg) {
+  esp_afe_sr_data_t *data = (esp_afe_sr_data_t *)arg;
+  int chunk_size = afe_handle->get_feed_chunksize(data);
+  int feed_channel = esp_get_feed_channel();
+
+  assert(feed_channel == afe_handle->get_feed_channel_num(data));
+  int16_t *i2s_buffer =
+      (int16_t *)malloc(chunk_size * sizeof(int16_t) * feed_channel);
+  assert(i2s_buffer);
+
+  while (task_flag) {
+    esp_get_feed_data(true, i2s_buffer,
+                      chunk_size * sizeof(int16_t) * feed_channel);
+    afe_handle->feed(data, i2s_buffer);
+  }
+  if (i2s_buffer) {
+    free(i2s_buffer);
+    i2s_buffer = NULL;
+  }
+  vTaskDelete(NULL);
 }
 #endif
