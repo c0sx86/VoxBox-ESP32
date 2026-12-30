@@ -3,5 +3,6 @@
 
 #define __TASK__
 #define __HANDLER__
+#define __INLINE__ static inline
 
 #endif
